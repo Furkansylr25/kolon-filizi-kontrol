@@ -1,0 +1,13 @@
+# Satır sonlarını herkes için aynı tut: Windows (CRLF) ve Mac/Linux (LF) farkı
+# commit'lerde "her satır değişti" gibi görünmesin.
+* text=auto eol=lf
+
+# PowerShell betikleri Windows'ta CRLF ile kalır.
+*.ps1 text eol=crlf
+
+# İkili dosyalar: satır sonu dönüşümü yapılmaz.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.pdf binary
+*.ttf binary

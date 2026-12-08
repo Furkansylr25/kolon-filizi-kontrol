@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Sanal ortam
+.venv/
+
+# Saha verisi Git'e eklenmez (fotoğraflar ve metre ölçümleri)
+data/*
+!data/README.md
+Şantiye/
+
+# Ekip içinde paylaşılan arşivler
+*.zip
+
+# Uygulama çıktıları
+ciktilar/
+*.sqlite3
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
