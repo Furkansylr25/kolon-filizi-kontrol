@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filiz"
+version = "0.1.0"
+description = "Görüntü İşleme Tabanlı Kolon Filizi Ölçümü ve Kalite Kontrol Sistemi"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "Furkan Söyler" },
+    { name = "Muhammed İlker Ağdaş" },
+    { name = "Efdal Kalyenci" },
+]
+# Sabit (pinlenmiş) sürümler requirements.txt dosyasındadır; burada alt sınırlar yazılıdır.
+dependencies = [
+    "numpy>=2.0",
+    "opencv-python>=4.10",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+    "reportlab>=4.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pip-audit>=2.7"]
+
+[project.scripts]
+filiz = "filiz.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+filiz = ["web/statik/*", "fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
