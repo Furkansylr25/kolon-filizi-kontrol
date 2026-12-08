@@ -1,0 +1,37 @@
+# Sürekli entegrasyon: her push ve pull request'te Windows üzerinde testler ve güvenlik taraması.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Bağımlılıkları kur
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path requirements.txt) { python -m pip install -r requirements.txt }
+          else { python -m pip install -r requirements.in }
+          python -m pip install -e . --no-deps
+
+      - name: Testler
+        run: python -m pytest
+
+      - name: Örnek parametre dosyası
+        run: python -m filiz config-dogrula config/ornek_proje.yaml
+
+      - name: Güvenlik taraması (pip-audit)
+        shell: pwsh
+        run: |
+          if (Test-Path requirements.txt) { python -m pip_audit -r requirements.txt }
+          else { python -m pip_audit -r requirements.in }
