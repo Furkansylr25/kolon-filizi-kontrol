@@ -1,0 +1,63 @@
+# Örnek parametre dosyası (raporun 5.2 örneği: C25, B420C, Ø16, Hn = 2,7 m).
+# Doğrulamak için:  python -m filiz config-dogrula config\ornek_proje.yaml
+# Uzunluklar milimetredir (aksi yazmıyorsa).
+
+kolon:
+  kolon_kodu: S12
+  en_mm: 402          # üst kenar, metreyle ölçülen GERÇEK ölçü (sistemin cetveli)
+  boy_mm: 398
+  filiz_capi_mm: 16   # statik projeden; fotoğraftan ölçülmez
+  filiz_adedi: 8
+  etriye_capi_mm: 10
+  paspayi_mm: 25
+  eleman_konumu: dis  # dis | ic
+  beton_sinifi: C25
+  celik_sinifi: B420C
+  hn_mm: 2700
+  doseme_mesafesi_mm: 0
+
+kurallar:
+  yonetmelik_surumu: "TBDY 2018 + TS 500:2000"
+  kenetlenme_katsayisi:
+    deger: 0.12
+    birim: "-"
+    kaynak: "TS 500 [18]; lb = 0,12 × (fyd / fctd) × Ø"
+    madde_dogrulandi: false
+  en_kucuk_bindirme:
+    deger: 300
+    birim: mm
+    kaynak: "İnşapedia aktarımı [28]"
+    madde_dogrulandi: false
+  paspayi_dis_eleman:
+    deger: 25
+    birim: mm
+    kaynak: "TS 500, md. 7.4.1 [18]"
+    madde_dogrulandi: false
+  paspayi_ic_eleman:
+    deger: 20
+    birim: mm
+    kaynak: "TS 500, md. 7.4.1 [18]"
+    madde_dogrulandi: false
+  en_dusuk_beton_sinifi: C25          # TBDY 2018, md. 7.2.5.1
+  izinli_celik_siniflari: [B420C, B500C, S420]   # TBDY 2018, md. 7.2.5.3; S420 koşullu
+  egiklik_siniri:
+    deger: 0.1667                     # 1/6 eğim (1 m'de 167 mm)
+    birim: oran
+    kaynak: "TS 500 boyuna donatı eğim sınırından uyarlanmıştır"
+    madde_dogrulandi: false
+  hata_payi_boy:
+    deger: 25
+    birim: mm
+    kaynak: "Proje hedefi (rapor 9.3); testlerde ölçülen gerçek hatayla güncellenecek"
+  hata_payi_kenar:
+    deger: 10
+    birim: mm
+    kaynak: "Proje hedefi (rapor 9.3); testlerde ölçülen gerçek hatayla güncellenecek"
+
+cekim:
+  # Eşikler rapor 8.1/8.2'deki tablodan (±0,5 m pay ile) alındı.
+  # 2. haftadaki deneme çekimleriyle netleşecek; piksel eşikleri o zaman eklenecek.
+  kesinlesti: false
+  yatay_uzaklik_m: {en_az: 1.8, en_cok: 4.5}      # küçük kolon 2–2,5 m … büyük kolon 3–4 m
+  kamera_yuksekligi_m: {en_az: 0.8, en_cok: 1.9}  # küçük ≈1 m … büyük ≥1,5 m (beton üstüne göre)
+  bakis_acisi_derece: {en_az: 15, en_cok: 35}
