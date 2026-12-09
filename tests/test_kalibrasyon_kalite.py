@@ -1,4 +1,4 @@
-"""Kalibrasyon (2. hafta)."""
+"""Kalibrasyon (2. hafta) ve görüntü/çekim kalitesi (4. hafta)."""
 
 import cv2
 import numpy as np
@@ -6,6 +6,8 @@ import pytest
 
 from filiz import sentetik as s
 from filiz.calibration import Kalibrasyon, KalibrasyonHatasi, kalibre_et, odak_35mm_den_K, yaklasik_kalibrasyon
+from filiz.config import ayarlari_sozlukten_oku
+from filiz.quality import goruntu_kalitesi, keskinlik
 
 
 @pytest.fixture(scope="module")
@@ -51,3 +53,19 @@ def test_yaklasik_kalibrasyon():
     assert k.kaynak == "yaklasik"
     assert k.fx == pytest.approx(odak_35mm_den_K(3000, 4000, 26)[0, 0])
     assert k.odak_goreli_sapma > 0.05
+
+
+def test_bulaniklik_yakalanir():
+    rng = np.random.default_rng(0)
+    img = (rng.random((1600, 1200)) * 255).astype(np.uint8)
+    img = cv2.GaussianBlur(img, (0, 0), 1.0)
+    bulanik = cv2.GaussianBlur(img, (0, 0), 8)
+    assert keskinlik(img) > 10 * keskinlik(bulanik)
+
+
+def test_kucuk_fotograf_reddedilir(ornek_sozluk):
+    ay = ayarlari_sozlukten_oku(ornek_sozluk)
+    img = np.zeros((800, 600, 3), np.uint8)
+    q = goruntu_kalitesi(img, None, ay.cekim)
+    assert not q.gecti
+    assert any("WhatsApp" in m for m in q.mesajlar)
