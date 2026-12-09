@@ -163,7 +163,16 @@ class CekimEsikleri(_Sema):
     yatay_uzaklik_m: Aralik
     kamera_yuksekligi_m: Aralik
     bakis_acisi_derece: Aralik
-    # Piksel ve keskinlik eşikleri 2. haftadaki deneme çekimleriyle eklenecek.
+    en_kucuk_filiz_genisligi_piksel: float = Field(gt=0)
+    en_buyuk_kose_hatasi_piksel: float = Field(gt=0)
+    en_kucuk_keskinlik: float = Field(
+        default=40, gt=0,
+        description="Kolon bölgesinde Laplas varyansı alt sınırı (görüntü 1600 piksele ölçeklenerek).",
+    )
+    en_kucuk_kisa_kenar_piksel: int = Field(
+        default=1500, gt=0,
+        description="Fotoğrafın kısa kenarı bundan küçükse (sıkıştırılmış/küçültülmüş) reddedilir.",
+    )
 
 
 class Ayarlar(_Sema):

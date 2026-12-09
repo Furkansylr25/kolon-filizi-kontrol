@@ -55,9 +55,13 @@ kurallar:
     kaynak: "Proje hedefi (rapor 9.3); testlerde ölçülen gerçek hatayla güncellenecek"
 
 cekim:
-  # Eşikler rapor 8.1/8.2'deki tablodan (±0,5 m pay ile) alındı.
-  # 2. haftadaki deneme çekimleriyle netleşecek; piksel eşikleri o zaman eklenecek.
+  # Eşikler rapor 8.1/8.2'deki tablodan (±0,5 m pay ile) alındı ve sentetik çekim koşulu
+  # deneyiyle (evaluation) denendi. Gerçek telefonla deneme çekimi yapılınca kesinleşir.
   kesinlesti: false
   yatay_uzaklik_m: {en_az: 1.8, en_cok: 4.5}      # küçük kolon 2–2,5 m … büyük kolon 3–4 m
   kamera_yuksekligi_m: {en_az: 0.8, en_cok: 1.9}  # küçük ≈1 m … büyük ≥1,5 m (beton üstüne göre)
   bakis_acisi_derece: {en_az: 15, en_cok: 35}
+  en_kucuk_filiz_genisligi_piksel: 10
+  en_buyuk_kose_hatasi_piksel: 3
+  en_kucuk_keskinlik: 40
+  en_kucuk_kisa_kenar_piksel: 1500
