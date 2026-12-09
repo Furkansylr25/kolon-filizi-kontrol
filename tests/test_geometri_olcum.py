@@ -9,7 +9,7 @@ import pytest
 
 from filiz import sentetik as s
 from filiz.geometry import GeometriHatasi, cekim_geometrisi, poz_kestir
-from filiz.measurement import FilizGozlemi, kolonu_olc, numaralandir_sirasi
+from filiz.measurement import FilizGozlemi, filiz_dogrultusu, kolonu_olc, numaralandir_sirasi
 
 
 def _sahne(egim=(0.0, 0.0), en=400.0, boy=400.0, adet=8):
@@ -69,6 +69,30 @@ def test_tek_fotograf_dusey_filizde_mm_alti(azimut):
         assert o.boy_mm == pytest.approx(f.boy, abs=1.0)
         assert o.kenar_a_mm == pytest.approx(min(f.x, kol.en - f.x), abs=1.0)
         assert o.kenar_b_mm == pytest.approx(min(f.y, kol.boy - f.y), abs=1.0)
+
+
+def test_komsu_koselerden_egiklik_tam_olculur():
+    kal, kol = _sahne(egim=(0.12, -0.08))
+    g1, f1 = _projeksiyonlar(kal, kol, -125)
+    g2, f2 = _projeksiyonlar(kal, kol, -35)
+    pozlar = [poz_kestir(g, kol.en, kol.boy, kal) for g in (g1, g2)]
+    goz = [[FilizGozlemi(tuple(a), tuple(b)) for a, b in f] for f in (f1, f2)]
+    olc = kolonu_olc(pozlar, goz)
+    egik = kol.filizler[2]
+    eslesen = min(olc.filizler, key=lambda o: np.linalg.norm(o.taban_mm[:2] - egik.taban[:2]))
+    assert eslesen.egiklik_tam
+    assert eslesen.egiklik == pytest.approx(egik.egiklik, abs=0.002)
+    assert eslesen.boy_mm == pytest.approx(egik.boy, abs=1.0)
+    assert len(olc.filizler) == len(kol.filizler)
+
+
+def test_filiz_dogrultusu_tek_duzlemde_dusey_izdusumu():
+    n = np.array([1.0, 0.0, 0.2])
+    n /= np.linalg.norm(n)
+    d, tam = filiz_dogrultusu([n])
+    assert not tam
+    assert abs(d @ n) < 1e-3   # düşey öncel çok küçük bir sapma bırakır
+    assert d[2] > 0.9
 
 
 def test_numaralandirma_k1_kosesinden_baslar():
