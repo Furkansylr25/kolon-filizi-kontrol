@@ -1,7 +1,7 @@
-"""2. hafta tamamlanma ölçütü: bilinen sentetik sahnede kamera pozu hatasız bulunur.
+"""2. ve 3. hafta tamamlanma ölçütü: bilinen sentetik sahnede hata 1 mm'nin altında.
 
-Sentetik kamerada köşe pikselleri gerçek değerlerinden hesaplandığı için poz (solvePnP)
-kamera konumunu tam olarak vermelidir.
+Sentetik kamerada köşe ve filiz pikselleri gerçek değerlerinden hesaplandığı için ölçüm zinciri
+(poz → ışın–düzlem → filiz boyu/kenar mesafesi) hatasız olmalıdır.
 """
 
 import numpy as np
@@ -9,6 +9,7 @@ import pytest
 
 from filiz import sentetik as s
 from filiz.geometry import GeometriHatasi, cekim_geometrisi, poz_kestir
+from filiz.measurement import FilizGozlemi, kolonu_olc, numaralandir_sirasi
 
 
 def _sahne(egim=(0.0, 0.0), en=400.0, boy=400.0, adet=8):
@@ -52,3 +53,28 @@ def test_kendini_kesen_dortgen_reddedilir():
     kose, _ = _projeksiyonlar(kal, kol, -120)
     with pytest.raises(GeometriHatasi):
         poz_kestir(kose[[0, 2, 1, 3]], kol.en, kol.boy, kal)
+
+
+@pytest.mark.parametrize("azimut", [-120, -30, 60])
+def test_tek_fotograf_dusey_filizde_mm_alti(azimut):
+    kal, kol = _sahne()
+    kose, filiz = _projeksiyonlar(kal, kol, azimut)
+    poz = poz_kestir(kose, kol.en, kol.boy, kal)
+    olc = kolonu_olc([poz], [[FilizGozlemi(tuple(a), tuple(b)) for a, b in filiz]])
+    sira = numaralandir_sirasi([f.taban for f in kol.filizler], kol.en, kol.boy)
+    for o, i in zip(olc.filizler, sira):
+        f = kol.filizler[i]
+        if f.egiklik > 0:
+            continue
+        assert o.boy_mm == pytest.approx(f.boy, abs=1.0)
+        assert o.kenar_a_mm == pytest.approx(min(f.x, kol.en - f.x), abs=1.0)
+        assert o.kenar_b_mm == pytest.approx(min(f.y, kol.boy - f.y), abs=1.0)
+
+
+def test_numaralandirma_k1_kosesinden_baslar():
+    yer = s.filiz_yerlesimi(400, 400, 8, 16)
+    sira = numaralandir_sirasi([np.array([x, y, 0]) for x, y in yer], 400, 400)
+    ilk = yer[sira[0]]
+    assert ilk[0] < 100 and ilk[1] < 100
+    ikinci = yer[sira[1]]
+    assert ikinci[1] < 100 and ikinci[0] > ilk[0]  # K1 → K2 yönünde
